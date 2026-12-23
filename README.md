@@ -108,8 +108,6 @@ kanban/
     └── kanban.sqlite  # Die Datenbank (nicht ins Git einchecken!)
 ```
 
-> **Hinweis:** Der Ordner `data/` sollte in `.gitignore` stehen, damit die Datenbank nicht versehentlich committed wird.
-
 ---
 
 ## Verwendung
