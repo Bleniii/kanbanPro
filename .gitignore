@@ -1,0 +1,9 @@
+# SQLite-Datenbank: gehoert nicht ins Git (enthält persönliche Daten)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Systemdateien
+.DS_Store
+Thumbs.db

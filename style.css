@@ -16,24 +16,26 @@ header {
 header h1 { margin: 0; font-size: 1.4rem; }
 header form { display: flex; gap: .4rem; }
 
-input[type="text"] {
+input[type="text"], input[type="date"], textarea {
     padding: .4rem .6rem;
     border: 1px solid #444;
     background: #1e1e2f;
     color: #eee;
     border-radius: 6px;
     font-size: .9rem;
+    font-family: inherit;
 }
+textarea { resize: vertical; min-height: 3rem; }
 button {
     padding: .4rem .7rem;
-    border: none;
-    background: #4a6cf7;
-    color: white;
+    border: 1px solid #4a4a68;
+    background: #32324a;
+    color: #c8c8dc;
     border-radius: 6px;
     cursor: pointer;
     font-size: .85rem;
 }
-button:hover { background: #3a5ae0; }
+button:hover { background: #3a3a55; color: #ffffff; }
 
 .board {
     display: flex;
@@ -50,11 +52,13 @@ button:hover { background: #3a5ae0; }
     max-width: 300px;
     flex-shrink: 0;
 }
+.column-dragging { opacity: .5; }
 .column-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: .6rem;
+    cursor: grab;
 }
 .column h2 {
     margin: 0;
@@ -78,22 +82,298 @@ button:hover { background: #3a5ae0; }
     border-radius: 6px;
     padding: .5rem .6rem;
     margin-bottom: .4rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     cursor: grab;
     box-shadow: 0 1px 3px rgba(0,0,0,.4);
     font-size: .9rem;
 }
 .card.dragging { opacity: .4; }
+.card.overdue { border-left: 3px solid #ff5566; }
+.card-main { display: flex; flex-direction: column; gap: .2rem; }
 .card-title { flex: 1; }
-.delete-card {
+.title-input { width: 100%; }
+.card-note-preview {
+    font-size: .78rem;
+    color: #a0a0c0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    margin-top: .3rem;
+}
+.note-toggle, .delete-card {
     background: transparent;
     color: #888;
     padding: 0 .3rem;
     font-size: .8rem;
 }
+.note-toggle:hover, .note-toggle.active { color: #4a6cf7; background: transparent; }
 .delete-card:hover { color: #ff5566; background: transparent; }
+
+.card-panel {
+    margin-top: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    border-top: 1px solid #4a4a68;
+    padding-top: .5rem;
+}
+/* display:flex würde das hidden-Attribut übergehen – deshalb explizit */
+.card-panel[hidden] { display: none; }
+.card-panel.open { animation: panel-in .18s ease-out; }
+@keyframes panel-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.note-input { width: 100%; min-height: 4rem; }
+.due-label { font-size: .8rem; color: #a0a0c0; display: flex; align-items: center; gap: .4rem; }
+.due-badge {
+    font-size: .72rem;
+    background: #2a2a40;
+    border: 1px solid #4a4a68;
+    color: #a0a0c0;
+    border-radius: 4px;
+    padding: 0 .35rem;
+}
+.due-badge.due-overdue { color: #ff5566; border-color: #ff5566; }
+
+.color-palette { display: flex; gap: .3rem; }
+.color-swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+}
+.color-swatch.active { border-color: #fff; }
+.swatch-none { background: #3a3a55; border: 1px dashed #666; }
+.swatch-red { background: #e05555; }
+.swatch-green { background: #4caf7d; }
+.swatch-blue { background: #4a6cf7; }
+.swatch-yellow { background: #e0b34a; }
+.swatch-purple { background: #9a5ae0; }
+
+.card.card-color-red { background: #4a2f3a; }
+.card.card-color-green { background: #2f4a3a; }
+.card.card-color-blue { background: #2f3a4a; }
+.card.card-color-yellow { background: #4a4230; }
+.card.card-color-purple { background: #3c2f4a; }
 
 .addCardForm { display: flex; gap: .3rem; margin-top: .4rem; }
 .addCardForm input { flex: 1; }
+
+/* ---- Merkzettel ---- */
+.sticky-area {
+    padding: 1rem 1.5rem 2rem;
+    border-top: 1px solid #35354f;
+}
+.sticky-area h2 {
+    margin: 0 0 .8rem;
+    font-size: 1.1rem;
+    color: #a0a0c0;
+}
+#addStickyForm {
+    display: flex;
+    gap: .4rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    max-width: 640px;
+}
+/* display:flex würde das hidden-Attribut übergehen – deshalb explizit */
+#addStickyForm[hidden] { display: none; }
+#addStickyToggle { margin-top: .8rem; }
+#addStickyForm input[type="text"] { flex: 1; }
+#addStickyForm textarea { flex: 2; }
+
+.sticky-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: .8rem;
+    max-width: 1200px;
+}
+.sticky {
+    background: #e0c95a;
+    color: #33301f;
+    border-radius: 4px;
+    padding: .6rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+    cursor: grab;
+    font-size: .88rem;
+}
+.sticky.dragging { opacity: .4; }
+.sticky-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .3rem;
+    margin-bottom: .3rem;
+}
+.sticky-title { font-weight: 600; flex: 1; overflow-wrap: anywhere; }
+.sticky-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sticky-edit, .sticky-delete {
+    background: transparent;
+    color: #6b6134;
+    padding: 0 .25rem;
+    font-size: .78rem;
+}
+.sticky-edit:hover { color: #2a2a40; background: transparent; }
+.sticky-delete:hover { color: #a03030; background: transparent; }
+.sticky-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+.sticky-edit-form input, .sticky-edit-form textarea {
+    background: #fff8dd;
+    color: #33301f;
+    border: 1px solid #b3a24a;
+    width: 100%;
+}
+.sticky-edit-form button { font-size: .75rem; padding: .25rem .5rem; }
+.sticky-edit-form div { display: flex; gap: .3rem; }
+
+/* ---- Kopfbereich rechts: Drucken + Spalte anlegen ---- */
+.header-actions {
+    display: flex;
+    gap: .4rem;
+    align-items: center;
+}
+
+/* ---- Druck- / PDF-Ansicht ---- */
+@media print {
+    body { background: #ffffff; color: #1a1a1a; }
+    header { background: #ffffff; box-shadow: none; border-bottom: 2px solid #1a1a1a; }
+    header h1 { color: #1a1a1a; }
+    .header-actions, .board-tabs, .addCardForm, .card-actions button, .card-panel,
+    .delete-column, #addStickyForm, #addStickyToggle, .sticky-edit,
+    .sticky-delete, .sticky-edit-form { display: none !important; }
+    /* Fälligkeits-Tags bleiben beim Druck sichtbar, nur die Karten-Buttons fallen weg */
+    .card-actions { display: flex; }
+    .board {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8mm;
+        padding: 4mm 0;
+        overflow: visible;
+    }
+    .column {
+        background: #ffffff;
+        border: 1px solid #999;
+        border-radius: 4px;
+        min-width: 60mm;
+        max-width: none;
+        width: 31%;
+        break-inside: avoid;
+        padding: 4mm;
+    }
+    .column h2 { color: #1a1a1a; border-bottom: 1px solid #999; padding-bottom: 2mm; }
+    .cards { min-height: 0; }
+    .card {
+        background: #ffffff;
+        border: 1px solid #bbb;
+        border-left: 3mm solid #999;
+        box-shadow: none;
+        break-inside: avoid;
+        color: #1a1a1a;
+    }
+    .card-note-preview { white-space: normal; color: #444444; }
+    .due-badge { background: #ffffff; border: 1px solid #999; color: #444444; }
+    .due-badge.due-overdue { color: #c00000; border-color: #c00000; }
+    .card.overdue { border-left-color: #c00000; }
+    .card.card-color-red { border-left-color: #c00000; }
+    .card.card-color-green { border-left-color: #2e7d4f; }
+    .card.card-color-blue { border-left-color: #2c5fc4; }
+    .card.card-color-yellow { border-left-color: #b8860b; }
+    .card.card-color-purple { border-left-color: #7a3fb0; }
+    .sticky-area { border-top: 1px solid #999; padding: 4mm 0; }
+    .sticky-area h2 { color: #1a1a1a; }
+    .sticky-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(50mm, 1fr));
+        max-width: none;
+    }
+    .sticky {
+        background: #fdf3c4 !important;
+        color: #1a1a1a;
+        box-shadow: none;
+        border: 1px solid #b3a24a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* ---- ✎ am Projekt-Tab und sein Menü ---- */
+.board-edit {
+    margin-left: .35rem;
+    opacity: .55;
+    font-size: .8rem;
+}
+.board-tab.active .board-edit, .board-edit:hover { opacity: 1; }
+.board-menu {
+    position: absolute;
+    z-index: 50;
+    background: #2a2a40;
+    border: 1px solid #4a4a68;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5);
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    overflow: hidden;
+}
+.board-menu[hidden] { display: none; }
+.board-menu-title {
+    padding: .4rem .6rem;
+    font-size: .78rem;
+    color: #a0a0c0;
+    border-bottom: 1px solid #4a4a68;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.board-menu button {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+    padding: .45rem .6rem;
+    font-size: .85rem;
+    color: #e0e0e0;
+}
+.board-menu button:hover { background: #3a3a55; }
+.board-menu button.danger { color: #ff5566; }
+.board-menu button.danger:hover { background: #4a2f3a; }
+
+/* ---- Projekt-Tabs ---- */
+.board-tabs {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .8rem 2rem 0;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+}
+.board-tab {
+    padding: .35rem .9rem;
+    border-radius: 8px 8px 0 0;
+    background: #2a2a40;
+    color: #a0a0c0;
+    text-decoration: none;
+    font-size: .9rem;
+    border: 1px solid transparent;
+    border-bottom: none;
+}
+.board-tab:hover { color: #e0e0e0; }
+.board-tab.active {
+    background: #3a3a55;
+    color: #ffffff;
+    border-color: #4a4a68;
+}
+#addBoardBtn { font-size: .8rem; }
+#deleteBoardBtn { font-size: .8rem; background: transparent; color: #888; }
+#deleteBoardBtn:hover { color: #ff5566; background: transparent; }
