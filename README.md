@@ -1,5 +1,7 @@
 # kanbanPro
 
+**Version 1.0.0** (Dezember 2026)
+
 Ein minimalistisches, selbstgehostetes Kanban-Board in PHP mit SQLite. Keine Datenbankinstallation, kein Build-Prozess – Dateien hochladen und loslegen.
 
 Dieses Projekt basiert auf [stoerti2/MeinKanban](https://github.com/stoerti2/MeinKanban) (Apache License 2.0, © 2026 Klaus Baumdick) und wurde stark erweitert. Die Änderungen sind unten aufgelistet.
@@ -12,10 +14,11 @@ Dieses Projekt basiert auf [stoerti2/MeinKanban](https://github.com/stoerti2/Mei
 * ✏️ Projekte über das ✎ am Tab umbenennen oder löschen (mit Bestätigung)
 * 🖱️ Drag & Drop für Karten **und** Spalten, Reihenfolge wird gespeichert
 * ✍️ Kartentitel per Doppelklick bearbeiten
-* 📝 Notiz, Fälligkeitsdatum (überfällig wird rot markiert) und Farbe pro Karte
+* 📝 Notiz, Fälligkeitsdatum (TT-MM-JJJJ, überfällig wird rot markiert) und Farbe pro Karte
 * 🗑️ Löschen von Karten, Spalten und Projekten mit Bestätigungsdialogen
 * 🖨️ Druck-/PDF-Ansicht des gesamten Boards per Button
 * 📌 Gelbe Notizzettel pro Projekt
+* ☀️ Sepia-Hellmodus per Button umschaltbar, Auswahl wird gespeichert
 * 🔒 CSRF-Schutz, Prepared Statements, Transaktionen beim Umsortieren
 * 🎨 Dunkles, ruhiges UI-Design
 * 💾 Persistenz in einer einzigen SQLite-Datei
@@ -57,7 +60,7 @@ sudo dnf install php-mbstring                # RHEL/Fedora
 
 3. Im Browser öffnen, z. B. `http://localhost/kanbanPro/`
 
-Für die Entwicklung reicht der eingebauter Server:
+Für die Entwicklung reicht der eingebaute Server:
 
 ```bash
 php -S localhost:8000
@@ -85,12 +88,14 @@ kanbanPro/
 | --- | --- |
 | Neues Projekt | `+ Projekt` oben links, Name eingeben |
 | Projekt umbenennen/löschen | ✎ am Projekt-Tab, dann Umbenennen oder Löschen wählen |
-| Neue Karte | Text ins Eingabefeld unter einer Spalte tippen und `+` drücken |
+| Neue Karte | Auf das `+` unter der Spalte klicken, Text eingeben, Enter drücken |
 | Karte bearbeiten | Doppelklick auf den Titel, oder ✎ auf der Karte für Notiz, Fälligkeit, Farbe |
 | Karte verschieben | Per Drag & Drop in eine andere Spalte ziehen |
-| Neue Spalte | Text ins Eingabefeld oben rechts tippen und `+ Spalte` drücken |
+| Neue Spalte | `+ Spalte` unterhalb der Projekt-Tabs, dann Text eingeben |
 | Spalte löschen | ✕ am Spaltentitel (fragt nach) |
+| Spalten sortieren | Spalte am Kopf packen und ziehen; linke Hälfte = davor, rechte Hälfte = danach |
 | Drucken / PDF | Button „🖨 PDF“ oben rechts, im Druckdialog „Als PDF speichern“ wählen |
+| Hell/Dunkel | Button „☀ Sepia-Modus“ / „🌙 Dunkel-Modus“ oben rechts |
 | Notizzettel | „Add Note“ unten links, Titel und Text eingeben |
 
 Alle Änderungen werden sofort in der SQLite-Datei gespeichert. Zum Sichern reicht es, `data/kanban.sqlite` zu kopieren.
@@ -110,6 +115,11 @@ Alle Änderungen werden sofort in der SQLite-Datei gespeichert. Zum Sichern reic
 * Cache-Control-Header gegen veraltete Seiten im Browser
 * Überarbeitetes, ruhigeres Design; Spaltenlayout und Abstände angepasst
 * Idempotente Migrationen: bestehende Datenbanken werden beim ersten Aufruf automatisch nachgerüstet
+* Sepia-Hellmodus mit Umschalter-Button, Auswahl wird im Browser gespeichert
+* Eingabefelder für neue Karten und Spalten erscheinen erst beim Klick auf das `+`
+* Notizvorschau auf Karten mit bis zu 250 Zeichen (Umbruch nach max. 4 Zeilen)
+* Fälligkeitsdatum wird als TT-MM-JJJJ angezeigt (intern bleibt ISO)
+* Korrektur: Verschieben von Spalten per Drag & Drop bleibt jetzt dauerhaft erhalten
 
 ## Bekannte Einschränkungen
 
@@ -118,6 +128,4 @@ Alle Änderungen werden sofort in der SQLite-Datei gespeichert. Zum Sichern reic
 
 ## Lizenz
 
-Dieses Projekt steht unter der **Apache License 2.0**. Siehe LICENSE für den vollständigen Lizenztext.
-
-Basiert auf [stoerti2/MeinKanban](https://github.com/stoerti2/MeinKanban), © 2026 Klaus Baumdick, lizenziert unter der Apache License 2.0.
+Apache License 2.0 – siehe [LICENSE](LICENSE). Basierend auf [stoerti2/MeinKanban](https://github.com/stoerti2/MeinKanban) von Klaus Baumdick.

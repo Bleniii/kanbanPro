@@ -63,7 +63,7 @@ button:hover { background: #3a3a55; color: #ffffff; }
 .column h2 {
     margin: 0;
     font-size: 1rem;
-    color: #a0a0c0;
+    color: #e2e2f2;
     text-transform: uppercase;
     letter-spacing: .05em;
 }
@@ -95,8 +95,10 @@ button:hover { background: #3a3a55; color: #ffffff; }
     font-size: .78rem;
     color: #a0a0c0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    white-space: normal;
     max-width: 100%;
 }
 .card-actions {
@@ -174,7 +176,7 @@ button:hover { background: #3a3a55; color: #ffffff; }
 .sticky-area h2 {
     margin: 0 0 .8rem;
     font-size: 1.1rem;
-    color: #a0a0c0;
+    color: #e2e2f2;
 }
 #addStickyForm {
     display: flex;
@@ -248,7 +250,7 @@ button:hover { background: #3a3a55; color: #ffffff; }
     body { background: #ffffff; color: #1a1a1a; }
     header { background: #ffffff; box-shadow: none; border-bottom: 2px solid #1a1a1a; }
     header h1 { color: #1a1a1a; }
-    .header-actions, .board-tabs, .addCardForm, .card-actions button, .card-panel,
+    .header-actions, .board-tabs, .addCardForm, .add-column-row, .card-actions button, .card-panel,
     .delete-column, #addStickyForm, #addStickyToggle, .sticky-edit,
     .sticky-delete, .sticky-edit-form { display: none !important; }
     /* Fälligkeits-Tags bleiben beim Druck sichtbar, nur die Karten-Buttons fallen weg */
@@ -280,7 +282,7 @@ button:hover { background: #3a3a55; color: #ffffff; }
         break-inside: avoid;
         color: #1a1a1a;
     }
-    .card-note-preview { white-space: normal; color: #444444; }
+    .card-note-preview { white-space: normal; color: #444444; display: block; -webkit-line-clamp: unset; }
     .due-badge { background: #ffffff; border: 1px solid #999; color: #444444; }
     .due-badge.due-overdue { color: #c00000; border-color: #c00000; }
     .card.overdue { border-left-color: #c00000; }
@@ -377,3 +379,53 @@ button:hover { background: #3a3a55; color: #ffffff; }
 #addBoardBtn { font-size: .8rem; }
 #deleteBoardBtn { font-size: .8rem; background: transparent; color: #888; }
 #deleteBoardBtn:hover { color: #ff5566; background: transparent; }
+
+/* ---- Sepia-Farbschema (hell), umschaltbar per Button ---- */
+@media screen {
+    html[data-theme="sepia"] body { background: #f4ecd8; color: #3b3226; }
+    html[data-theme="sepia"] header { background: #eadfc8; box-shadow: 0 2px 8px rgba(96,78,40,.25); }
+    html[data-theme="sepia"] input[type="text"], html[data-theme="sepia"] input[type="date"], html[data-theme="sepia"] textarea {
+        background: #faf3e0; border-color: #c9b98f; color: #3b3226;
+    }
+    html[data-theme="sepia"] button { background: #e8dcc0; border-color: #c0ae82; color: #4a3f2e; }
+    html[data-theme="sepia"] button:hover { background: #ddd0b0; color: #2e2517; }
+    html[data-theme="sepia"] .column { background: #efe5cf; }
+    html[data-theme="sepia"] .card { background: #faf3e0; box-shadow: 0 1px 3px rgba(96,78,40,.25); }
+    html[data-theme="sepia"] .column h2, html[data-theme="sepia"] .sticky-area h2 { color: #5a4a2f; }
+    html[data-theme="sepia"] .card-note-preview, html[data-theme="sepia"] .due-label,
+    html[data-theme="sepia"] .due-badge, html[data-theme="sepia"] .board-menu-title { color: #8a7a5c; }
+    html[data-theme="sepia"] .board-menu-title { border-bottom-color: #c9b98f; }
+    html[data-theme="sepia"] .due-badge { background: #efe5cf; border-color: #c9b98f; }
+    html[data-theme="sepia"] .due-badge.due-overdue { color: #c0392b; border-color: #c0392b; }
+    html[data-theme="sepia"] .card.overdue { border-left-color: #c0392b; }
+    html[data-theme="sepia"] .card-panel { border-top-color: #c9b98f; }
+    html[data-theme="sepia"] .delete-column, html[data-theme="sepia"] .note-toggle,
+    html[data-theme="sepia"] .delete-card { color: #8a7a5c; }
+    html[data-theme="sepia"] .note-toggle:hover, html[data-theme="sepia"] .note-toggle.active { color: #2c5fc4; }
+    html[data-theme="sepia"] .delete-column:hover, html[data-theme="sepia"] .delete-card:hover { color: #c0392b; }
+    html[data-theme="sepia"] .swatch-none { background: #faf3e0; border-color: #8a7a5c; }
+    html[data-theme="sepia"] .card.card-color-red { background: #f3d9d3; }
+    html[data-theme="sepia"] .card.card-color-green { background: #dcecd9; }
+    html[data-theme="sepia"] .card.card-color-blue { background: #dbe4f0; }
+    html[data-theme="sepia"] .card.card-color-yellow { background: #f5ecd0; }
+    html[data-theme="sepia"] .card.card-color-purple { background: #e9ddf3; }
+    html[data-theme="sepia"] .sticky-area { border-top-color: #d8c9a4; }
+    html[data-theme="sepia"] .sticky-edit:hover { color: #3b3226; }
+    html[data-theme="sepia"] .board-menu { background: #efe5cf; border-color: #c9b98f; }
+    html[data-theme="sepia"] .board-menu button { color: #3b3226; }
+    html[data-theme="sepia"] .board-menu button:hover { background: #e2d5b6; }
+    html[data-theme="sepia"] .board-menu button.danger { color: #c0392b; }
+    html[data-theme="sepia"] .board-menu button.danger:hover { background: #f3d9d3; }
+    html[data-theme="sepia"] .board-tab { background: #efe5cf; color: #8a7a5c; }
+    html[data-theme="sepia"] .board-tab:hover { color: #3b3226; }
+    html[data-theme="sepia"] .board-tab.active { background: #faf3e0; color: #3b3226; border-color: #c9b98f; }
+    html[data-theme="sepia"] .sticky-edit-form input, html[data-theme="sepia"] .sticky-edit-form textarea {
+        background: #fff8dd; border-color: #b3a24a; color: #33301f;
+    }
+}
+
+/* ---- Neue-Spalte-Button unterhalb der Projekt-Tabs ---- */
+.add-column-row {
+    padding: 0 2rem;
+    margin-bottom: 1rem;
+}

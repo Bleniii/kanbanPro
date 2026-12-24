@@ -59,6 +59,12 @@ $today  = date('Y-m-d');
 function card_color_class(string $color): string {
     return $color !== '' ? ' card-color-' . htmlspecialchars($color) : '';
 }
+
+// Datum als TT-MM-JJJJ zeigen (intern bleibt ISO)
+function format_due(string $iso): string {
+    $p = explode('-', $iso);
+    return count($p) === 3 ? $p[2] . '-' . $p[1] . '-' . $p[0] : $iso;
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -67,18 +73,18 @@ function card_color_class(string $color): string {
 <title>To-Do</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
+<script>
+/* Gespeichertes Farbschema frueh anwenden, damit es nicht aufblitzt */
+try { if (localStorage.getItem('kanbanTheme')) document.documentElement.dataset.theme = localStorage.getItem('kanbanTheme'); } catch (e) {}
+</script>
 </head>
 <body>
 
 <header>
     <h1>📋 To-Do</h1>
     <div class="header-actions">
+        <button id="themeToggle" type="button" title="Zwischen dunklem und Sepia-Farbschema wechseln">☀ Sepia-Modus</button>
         <button id="printBoardBtn" type="button" title="Board drucken oder als PDF speichern">🖨 PDF</button>
-        <form id="addColumnForm">
-            <input type="hidden" name="board_id" value="<?= $activeBoardId ?>">
-            <input type="text" name="title" placeholder="Neue Spalte…" required>
-            <button type="submit">+ Spalte</button>
-        </form>
     </div>
 </header>
 
@@ -88,6 +94,14 @@ function card_color_class(string $color): string {
     <?php endforeach; ?>
     <button id="addBoardBtn" type="button">+ Projekt</button>
 </nav>
+
+<div class="add-column-row">
+    <form id="addColumnForm">
+        <input type="hidden" name="board_id" value="<?= $activeBoardId ?>">
+        <input type="text" name="title" placeholder="Neue Spalte…" hidden>
+        <button type="submit">+ Spalte</button>
+    </form>
+</div>
 
 <main class="board">
 <?php foreach ($columns as $col): ?>
@@ -109,12 +123,16 @@ function card_color_class(string $color): string {
                 <div class="card-main">
                     <span class="card-title"><?= htmlspecialchars($card['title']) ?></span>
                     <?php if (trim($card['note'] ?? '') !== ''): ?>
-                        <span class="card-note-preview"><?= htmlspecialchars(mb_substr(trim($card['note']), 0, 60)) ?>…</span>
+                        <span class="card-note-preview"><?php
+                            $notePreview = trim($card['note']);
+                            echo htmlspecialchars(mb_substr($notePreview, 0, 250));
+                            if (mb_strlen($notePreview) > 250) echo '…';
+                        ?></span>
                     <?php endif; ?>
                 </div>
                 <div class="card-actions">
                     <?php if (($card['due_date'] ?? '') !== ''): ?>
-                        <span class="due-badge<?= $overdue ? ' due-overdue' : '' ?>"><?= htmlspecialchars($card['due_date']) ?></span>
+                        <span class="due-badge<?= $overdue ? ' due-overdue' : '' ?>"><?= htmlspecialchars(format_due($card['due_date'])) ?></span>
                     <?php endif; ?>
                     <button class="note-toggle" title="Notiz &amp; Details">✎</button>
                     <button class="delete-card" title="Löschen">✕</button>
@@ -133,7 +151,7 @@ function card_color_class(string $color): string {
         </div>
 
         <form class="addCardForm" data-column-id="<?= $col['id'] ?>">
-            <input type="text" name="title" placeholder="Neue Karte…" required>
+            <input type="text" name="title" placeholder="Neue Karte…" hidden>
             <button type="submit">+</button>
         </form>
     </section>
@@ -168,6 +186,18 @@ const board = document.querySelector('.board');
 const activeBoardId = <?= $activeBoardId ?>;
 
 /* ---- XSS-sicher: Karten nur mit DOM-Elementen und textContent bauen ---- */
+/* Notizvorschau: max. 250 Zeichen */
+function notePreviewText(note) {
+    const t = note.trim();
+    return t.length > 250 ? t.slice(0, 250) + '…' : t;
+}
+
+/* Datum als TT-MM-JJJJ zeigen (intern bleibt ISO) */
+function formatDateDE(iso) {
+    const p = iso.split('-');
+    return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : iso;
+}
+
 function buildCard(id, title, note = '', due = '', color = '') {
     const card = document.createElement('div');
     card.className = 'card' + (color ? ' card-color-' + color : '');
@@ -186,7 +216,7 @@ function buildCard(id, title, note = '', due = '', color = '') {
     if (note.trim() !== '') {
         const preview = document.createElement('span');
         preview.className = 'card-note-preview';
-        preview.textContent = note.trim().slice(0, 60) + '…';
+        preview.textContent = notePreviewText(note);
         main.appendChild(preview);
     }
     card.appendChild(main);
@@ -261,6 +291,7 @@ board.addEventListener('dragend', () => {
 
 document.querySelectorAll('.cards').forEach(list => {
     list.addEventListener('dragover', e => {
+        if (!draggedCard) return;
         e.preventDefault();
         const after = getDragAfterElement(list, e.clientY);
         if (after == null) list.appendChild(draggedCard);
@@ -316,7 +347,7 @@ board.addEventListener('dragover', e => {
     const columns = [...board.querySelectorAll('.column:not(.column-dragging)')];
     const target = columns.find(col => {
         const box = col.getBoundingClientRect();
-        return e.clientY < box.top + box.height / 2;
+        return e.clientX < box.left + box.width / 2;
     });
     if (target) board.insertBefore(draggedColumn, target);
     else board.appendChild(draggedColumn);
@@ -342,8 +373,9 @@ document.querySelectorAll('.addCardForm').forEach(form => {
     form.addEventListener('submit', e => {
         e.preventDefault();
         const input = form.querySelector('input[name="title"]');
+        if (input.hidden) { input.hidden = false; input.focus(); return; }
         const title = input.value.trim();
-        if (!title) return;
+        if (!title) { input.hidden = true; return; }
         fetch('actions.php', {
             method: 'POST',
             body: new URLSearchParams({ action: 'add_card', column_id: form.dataset.columnId, title: title })
@@ -362,8 +394,9 @@ document.querySelectorAll('.addCardForm').forEach(form => {
 document.getElementById('addColumnForm').addEventListener('submit', e => {
     e.preventDefault();
     const input = e.target.querySelector('input[name="title"]');
+    if (input.hidden) { input.hidden = false; input.focus(); return; }
     const title = input.value.trim();
-    if (!title) return;
+    if (!title) { input.hidden = true; return; }
     fetch('actions.php', {
         method: 'POST',
         body: new URLSearchParams({
@@ -570,7 +603,7 @@ function updateDueBadge(card) {
         badge.className = 'due-badge';
         card.querySelector('.card-actions').prepend(badge);
     }
-    badge.textContent = due;
+    badge.textContent = formatDateDE(due);
     badge.classList.toggle('due-overdue', overdue);
     badge.hidden = due === '';
 }
@@ -590,7 +623,7 @@ board.addEventListener('change', e => {
                 preview.className = 'card-note-preview';
                 card.querySelector('.card-main').appendChild(preview);
             }
-            preview.textContent = text.slice(0, 60) + '…';
+            preview.textContent = notePreviewText(text);
         }
         fetch('actions.php', {
             method: 'POST',
@@ -620,6 +653,19 @@ board.addEventListener('click', e => {
         method: 'POST',
         body: new URLSearchParams({ action: 'update_card', card_id: card.dataset.cardId, due_date: card.dataset.due, color: color })
     });
+});
+
+/* ---- Farbschema: dunkel <-> Sepia ---- */
+const themeBtn = document.getElementById('themeToggle');
+function applyTheme(t) {
+    if (t) document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    themeBtn.textContent = t === 'sepia' ? '🌙 Dunkel-Modus' : '☀ Sepia-Modus';
+    try { localStorage.setItem('kanbanTheme', t); } catch (e) {}
+}
+applyTheme(document.documentElement.dataset.theme || '');
+themeBtn.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'sepia' ? '' : 'sepia');
 });
 
 /* ---- Drucken / PDF-Export ---- */

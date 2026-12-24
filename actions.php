@@ -106,20 +106,33 @@ try {
 
         case 'move_column':
             $columnId = (int)($_POST['column_id'] ?? 0);
-            $position = (int)($_POST['position'] ?? 0);
-            $stmt = $pdo->prepare("UPDATE columns SET position = ? WHERE id = ?");
-            $stmt->execute([$position, $columnId]);
-            // Positionen wieder lückenlos machen – nur innerhalb dieses Projekts
-            $bStmt = $pdo->prepare("SELECT board_id FROM columns WHERE id = ?");
+            $position = max(0, (int)($_POST['position'] ?? 0));
+            $pdo->beginTransaction();
+            $bStmt = $pdo->prepare("SELECT board_id, position FROM columns WHERE id = ?");
             $bStmt->execute([$columnId]);
-            $boardId = (int)$bStmt->fetchColumn();
+            $row = $bStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) throw new Exception('Spalte nicht gefunden');
+            $boardId = (int)$row['board_id'];
+            $oldPos = (int)$row['position'];
+            if ($oldPos !== $position) {
+                if ($position < $oldPos) {
+                    // nach links gezogen: die Spalten dazwischen ruecken eine nach rechts
+                    $pdo->prepare("UPDATE columns SET position = position + 1 WHERE board_id = ? AND position >= ? AND position < ?")
+                        ->execute([$boardId, $position, $oldPos]);
+                } else {
+                    // nach rechts gezogen: die Spalten dazwischen ruecken eine nach links
+                    $pdo->prepare("UPDATE columns SET position = position - 1 WHERE board_id = ? AND position > ? AND position <= ?")
+                        ->execute([$boardId, $oldPos, $position]);
+                }
+                $pdo->prepare("UPDATE columns SET position = ? WHERE id = ?")->execute([$position, $columnId]);
+            }
+            // Positionen wieder lückenlos machen – nur innerhalb dieses Projekts
             $renum = $pdo->prepare("SELECT id FROM columns WHERE board_id = ? ORDER BY position, id");
             $renum->execute([$boardId]);
             $rows = $renum->fetchAll(PDO::FETCH_ASSOC);
-            $pdo->beginTransaction();
             $i = 0;
-            foreach ($rows as $row) {
-                $pdo->prepare("UPDATE columns SET position = ? WHERE id = ?")->execute([$i, $row['id']]);
+            foreach ($rows as $r) {
+                $pdo->prepare("UPDATE columns SET position = ? WHERE id = ?")->execute([$i, $r['id']]);
                 $i++;
             }
             $pdo->commit();
